@@ -117,7 +117,7 @@ struct AddLocationIntent: AppIntent, LongRunningIntent {
 }
 
 struct DisableAutomaticLocationTrackingIntent: AppIntent {
-    static let title: LocalizedStringResource = "Tracking Off"
+    static let title: LocalizedStringResource = "Disable Tracking"
     static let description = IntentDescription("Turns off Travels automatic location tracking.")
     static let openAppWhenRun = false
 
@@ -128,12 +128,34 @@ struct DisableAutomaticLocationTrackingIntent: AppIntent {
 }
 
 struct EnableAutomaticLocationTrackingIntent: AppIntent {
-    static let title: LocalizedStringResource = "Tracking On"
+    static let title: LocalizedStringResource = "Enable Tracking"
     static let description = IntentDescription("Turns on Travels automatic location tracking.")
     static let openAppWhenRun = false
 
     func perform() async throws -> some IntentResult {
         await TravelsModel.shared.setAutomaticLocationTrackingFromShortcut(true)
+        return .result()
+    }
+}
+
+struct StopTrackingIntent: AppIntent {
+    static let title: LocalizedStringResource = "Stop Tracking"
+    static let description = IntentDescription("Immediately returns active tracking to low-power monitoring when Location Precision is Automatic. Does not disable automatic tracking.")
+    static let openAppWhenRun = false
+
+    func perform() async throws -> some IntentResult {
+        await TravelsModel.shared.setActiveTrackingFromShortcut(false)
+        return .result()
+    }
+}
+
+struct StartTrackingIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start Tracking"
+    static let description = IntentDescription("Starts precise tracking immediately when automatic tracking is enabled and Location Precision is Automatic.")
+    static let openAppWhenRun = false
+
+    func perform() async throws -> some IntentResult {
+        await TravelsModel.shared.setActiveTrackingFromShortcut(true)
         return .result()
     }
 }
@@ -169,7 +191,7 @@ struct TravelsAppShortcuts: AppShortcutsProvider {
                 "Add my current location in \(.applicationName)",
                 "Save my current location in \(.applicationName)"
             ],
-            shortTitle: "Add",
+            shortTitle: "Add Location",
             systemImageName: "location.fill"
         )
         AppShortcut(
@@ -178,7 +200,7 @@ struct TravelsAppShortcuts: AppShortcutsProvider {
                 "Turn off automatic location tracking in \(.applicationName)",
                 "Stop automatic location tracking in \(.applicationName)"
             ],
-            shortTitle: "Tracking Off",
+            shortTitle: "Disable Tracking",
             systemImageName: "location.slash"
         )
         AppShortcut(
@@ -187,8 +209,20 @@ struct TravelsAppShortcuts: AppShortcutsProvider {
                 "Turn on automatic location tracking in \(.applicationName)",
                 "Start automatic location tracking in \(.applicationName)"
             ],
-            shortTitle: "Tracking On",
+            shortTitle: "Enable Tracking",
             systemImageName: "location.fill"
+        )
+        AppShortcut(
+            intent: StopTrackingIntent(),
+            phrases: ["Stop precise tracking in \(.applicationName)"],
+            shortTitle: "Stop Tracking",
+            systemImageName: "stop.circle"
+        )
+        AppShortcut(
+            intent: StartTrackingIntent(),
+            phrases: ["Start precise tracking in \(.applicationName)"],
+            shortTitle: "Start Tracking",
+            systemImageName: "play.circle"
         )
         AppShortcut(
             intent: WakeTravelsIntent(),

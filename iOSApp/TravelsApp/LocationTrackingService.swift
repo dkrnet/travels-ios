@@ -793,6 +793,25 @@ final class LocationTrackingService: NSObject, @preconcurrency CLLocationManager
         traceLocationEvent("Background active-tracking handoff UIKit assertion ended; reason=\(reason); \(hybridWatchdogContext()).")
     }
 
+    func setActiveTrackingFromShortcut(_ active: Bool) {
+        guard settings.autoAddLocations, trackingStateMachine.policy == .hybridAutomatic,
+              authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse else { return }
+        if active {
+            guard UIApplication.shared.applicationState == .active || settings.backgroundLocationEnabled else { return }
+            guard managerMode != .activeTracking || isCompletingHybridPreciseExit else { return }
+            let previousState = trackingStateMachine.state
+            trackingStateMachine.resumeActiveTracking()
+            ignoreAutomaticLocationUpdatesUntil = nil
+            clearPostExitPreciseGuard(reason: "Start Tracking shortcut")
+            recordTrackingStateTransition(from: previousState, reason: "Start Tracking shortcut")
+            syncTrackingMode()
+        } else {
+            guard managerMode == .activeTracking else { return }
+            // An explicit stop must not wait for the entry guard or request a final sample.
+            finishPreciseExit(callSite: #function, reason: "Stop Tracking shortcut")
+        }
+    }
+
     private func syncTrackingMode() {
         guard settings.autoAddLocations else {
             clearActiveTrackingEntryGuard(reason: "automatic tracking disabled")
@@ -1652,6 +1671,13 @@ final class LocationTrackingService: NSObject, @preconcurrency CLLocationManager
             return
         }
         cancelHybridTrackingWatchdog(reason: .finalPreciseExitCompleted)
+        traceLocationEvent(afterTimeout
+                           ? "Hybrid final precise exit timed out; returning to idle detection mode."
+                           : "Hybrid final precise exit completed; returning to idle detection mode.")
+        finishPreciseExit(callSite: "completeFinalPreciseExit", reason: exitReason)
+    }
+
+    private func finishPreciseExit(callSite: String, reason: String) {
         isCompletingHybridPreciseExit = false
         finalPreciseExitTask?.cancel()
         finalPreciseExitTask = nil
@@ -1659,15 +1685,12 @@ final class LocationTrackingService: NSObject, @preconcurrency CLLocationManager
         let finalExitReference = pendingFinalPreciseExitSample ?? latestAcceptedEvent.map(locationSample)
         armPostExitPreciseGuard(
             finalExitSample: finalExitReference,
-            reason: afterTimeout ? "final precise exit timed out" : "final precise exit completed"
+            reason: reason
         )
         pendingFinalPreciseExitSample = nil
         pendingAutomaticStopReferenceSample = nil
         pendingAutomaticStopAnchorTimestamp = nil
-        clearPendingStoppedIntentEvent(reason: exitReason)
-        traceLocationEvent(afterTimeout
-                           ? "Hybrid final precise exit timed out; returning to idle detection mode."
-                           : "Hybrid final precise exit completed; returning to idle detection mode.")
+        clearPendingStoppedIntentEvent(reason: reason)
         // REGRESSION GUARD: timeout-based final exit must update the logical state as well as the
         // CLLocationManager mode, or a later synchronization can incorrectly restore precise mode.
         let previousTrackingState = trackingStateMachine.state
@@ -1676,11 +1699,11 @@ final class LocationTrackingService: NSObject, @preconcurrency CLLocationManager
         )
         recordTrackingStateTransition(
             from: previousTrackingState,
-            reason: exitReason
+            reason: reason
         )
         applyIdleDetectionModeBypassingGuard(
-            callSite: "completeFinalPreciseExit",
-            reason: exitReason
+            callSite: callSite,
+            reason: reason
         )
     }
 

@@ -523,6 +523,16 @@ final class LocationTrackingStateMachineTests: XCTestCase {
         XCTAssertEqual(machine.state, .activeTracking)
     }
 
+    func testExplicitHybridStartStopAndRestartPreservePolicy() {
+        var machine = LocationTrackingStateMachine()
+        XCTAssertEqual(machine.resumeActiveTracking(), .enterActiveTracking)
+        XCTAssertEqual(machine.resumeActiveTracking(), .none)
+        XCTAssertEqual(machine.confirmSustainedStationaryPeriod(referenceSample: nil), .enterIdleDetection)
+        XCTAssertEqual(machine.state, .idleDetection)
+        XCTAssertEqual(machine.resumeActiveTracking(), .enterActiveTracking)
+        XCTAssertEqual(machine.policy, .hybridAutomatic)
+    }
+
     func testResumingMovementAfterFinalExitRestoresActiveState() {
         var machine = LocationTrackingStateMachine()
         _ = machine.confirmSustainedStationaryPeriod(referenceSample: sample(at: 370, speed: 0))

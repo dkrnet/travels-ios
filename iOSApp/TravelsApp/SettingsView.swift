@@ -82,7 +82,10 @@ struct SettingsView: View {
 
                 Section("Shortcuts Automations") {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Travels provides four background Shortcuts actions: **Tracking On**, **Tracking Off**, **Add Location**, and **Wake Travels**. Wake Travels lets enabled routine processing resume without requesting a location on its own. When adding a location, you can choose whether it saves unconditionally or only after you've moved a minimum distance, and optionally override your movement status without changing its measured speed.")
+                        Text("**Enable Tracking** and **Disable Tracking** change the Automatic Location Tracking setting. When that setting is on and Location Precision is Automatic, **Start Tracking** enters precise tracking and **Stop Tracking** returns to low-power monitoring without changing settings.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Text("**Add Location** requests one location with optional recording and movement overrides. **Wake Travels** resumes enabled routine processing without requesting a location on its own.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Text("""
