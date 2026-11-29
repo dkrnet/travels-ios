@@ -240,6 +240,11 @@ final class TravelsModel: ObservableObject {
         locationService.recordCarPlayConnectionEvent(eventType)
     }
 
+    func setActiveTrackingFromShortcut(_ active: Bool) async {
+        await bootstrap()
+        locationService.setActiveTrackingFromShortcut(active)
+    }
+
     func wakeFromShortcut() async {
         await bootstrap()
         locationService.resumeNormalProcessingAfterExternalWake()
