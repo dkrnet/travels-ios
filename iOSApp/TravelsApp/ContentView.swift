@@ -71,7 +71,7 @@ struct ContentView: View {
                 }
 
                 GeometryReader { geometry in
-                    VStack {
+                    VStack(alignment: .leading) {
                         DayStatusBanner(
                             title: title,
                             isHighPrecisionLocationActive: model.isHighPrecisionLocationActive,
@@ -86,9 +86,10 @@ struct ContentView: View {
                                 )
                             }
                         )
+                        .padding(.trailing, model.isListView || !model.settings.mapViewEnabled ? 0 : mapCompassClearance)
                         Spacer()
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
                 .allowsHitTesting(false)
                 .zIndex(2)
@@ -506,6 +507,9 @@ struct ContentView: View {
         8
     }
 
+    // Leave room for the native map compass even when the precision badge is visible.
+    private let mapCompassClearance: CGFloat = 52
+
     private var listTopContentInset: CGFloat {
         max(24, topOverlayHeight)
     }
@@ -553,8 +557,6 @@ private struct DayStatusBanner: View {
                 .layoutPriority(2)
                 .accessibilityAddTraits(.isHeader)
 
-            Spacer(minLength: 8)
-
             if isHighPrecisionLocationActive {
                 HStack(spacing: 5) {
                     Image(systemName: "location.fill")
@@ -573,7 +575,6 @@ private struct DayStatusBanner: View {
         }
         .padding(.vertical, 7)
         .padding(.horizontal, 14)
-        .frame(width: max(availableWidth, 0), alignment: .leading)
         .background {
             if reduceTransparency {
                 Rectangle()
