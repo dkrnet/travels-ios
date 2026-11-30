@@ -327,7 +327,7 @@ Startup shall fail gracefully with user-visible recovery options when the databa
 ## Date browsing requirements
 
 - The user shall be able to browse events by selected calendar day.
-- The selected day shall be shown with the event count in a full-width banner below the date navigation toolbar.
+- The selected day shall be shown with the event count in a leading-aligned banner below the date navigation toolbar. The banner shall fit its contents with equal horizontal padding and leave the map compass unobscured.
 - When high-precision tracking is active, the selected-day banner shall include a trailing `Precise Location` indicator with the location glyph; the indicator text shall be visually smaller than the selected-day/count text and shall fit on narrow phone screens without obscuring the date or count.
 - The user shall be able to move to the previous day and next day; tapping the Next Day toolbar action shall retain ordinary next-day navigation, while touching and holding it shall present native Next Day and Go to Today actions.
 - The user shall be able to choose a date from a date picker.
