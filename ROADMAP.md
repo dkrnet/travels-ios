@@ -12,15 +12,19 @@ Items may move between releases or be split, combined, or removed as design and 
 
 ## 2.1.0
 
-Travels 2.1.0 is the active development line. Its theme is clearer trip context, more flexible presentation and export, and careful exploration of summaries and CarPlay-related workflows.
+Travels 2.1.0 shipped clearer trip context and more flexible presentation and export.
 
-### Planned
+### Shipped
 
 - [#42 Add configurable map marker display modes](https://github.com/dkrnet/travels-ios/issues/42): independently show both marker types, stopped markers, moving markers, or no markers while ensuring route lines or markers always remain visible and preserving `Stopped Only` as a temporary stopped-marker override.
 - [#52 Add unified context events around trips](https://github.com/dkrnet/travels-ios/issues/52): include eligible stopped events around selected trips, bring previous-day context under the same setting, and distinguish context connections visually without changing trip identity or timing.
 - [#48 Add a setting to show or hide route lines](https://github.com/dkrnet/travels-ios/issues/48): let users display markers without ordinary route connectors while preserving map state and privacy defaults.
 - [#55 Export location events returned by search](https://github.com/dkrnet/travels-ios/issues/55): export the complete filtered result set through the existing standards-compatible GPX workflow.
 - [#56 Add user-facing full database export](https://github.com/dkrnet/travels-ios/issues/56): provide a safe, consistent export of the user's complete local data without adding user-facing database import.
+
+## 2.2.0
+
+These items carried forward from the 2.1.0 roadmap.
 
 ### Candidates
 
@@ -37,11 +41,9 @@ Travels 2.1.0 is the active development line. Its theme is clearer trip context,
 
 ## Suggested sequencing
 
-1. Define and implement context-event semantics before marker clustering so both features share one display-event model.
-2. Implement search-result export independently using the existing GPX pipeline.
-3. Design full database export around a consistent SQLite snapshot and secure temporary-file lifecycle.
-4. Define report metrics and date-boundary rules before scheduled summaries.
-5. Complete CarPlay feasibility research before planning any native CarPlay implementation; App Shortcuts guidance can proceed independently.
+1. Reuse the existing context-event display model when designing marker clustering.
+2. Define report metrics and date-boundary rules before scheduled summaries.
+3. Complete CarPlay feasibility research before planning any native CarPlay implementation; App Shortcuts guidance can proceed independently.
 
 ## Planning workflow
 
