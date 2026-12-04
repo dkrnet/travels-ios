@@ -1064,6 +1064,17 @@ final class LocationTrackingService: NSObject, @preconcurrency CLLocationManager
         guard let location = locations.last else {
             return
         }
+#if DEBUG
+        if onTraceMessage != nil {
+            // Log the original callback, not the filtered or cached persistence sample.
+            for (index, sample) in locations.enumerated() {
+                let timestamp = sample.timestamp.formatted(.iso8601.time(includingFractionalSeconds: true))
+                traceLocationEvent(
+                    "Raw Core Location callback sample; timestamp=\(timestamp) latitude=\(sample.coordinate.latitude) longitude=\(sample.coordinate.longitude) horizontalAccuracy=\(sample.horizontalAccuracy)m verticalAccuracy=\(sample.verticalAccuracy)m altitude=\(sample.altitude)m speed=\(sample.speed)m/s course=\(sample.course) batchIndex=\(index + 1)/\(locations.count) selectedForProcessing=\(index == locations.count - 1)"
+                )
+            }
+        }
+#endif
         completeActiveLocationRefresh(reason: "Core Location delivered a continuous callback")
         let isActiveSilenceRecoverySample = didRestartLocationManagerForActiveSilence
             && managerMode == .activeTracking

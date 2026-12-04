@@ -56,6 +56,8 @@ Travels.xcodeproj/      # Xcode project (bundle ID: com.adigitalanalog.travels)
 
 The device-backup helper reports and uses a canonical absolute destination under the repository's sibling `device-backups` directory by default, while `--output-root` can select another location.
 
+Developer maintenance logs include raw coordinates for every Core Location callback sample, even when it is not saved as an event. Treat these logs as sensitive location data before sharing them.
+
 ---
 
 ### Documentation & Synchronization
