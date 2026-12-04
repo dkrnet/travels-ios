@@ -330,6 +330,7 @@ Startup shall fail gracefully with user-visible recovery options when the databa
 - The selected day shall be shown with the event count in a leading-aligned banner below the date navigation toolbar. The banner shall fit its contents with equal horizontal padding and leave the map compass unobscured.
 - When high-precision tracking is active, the selected-day banner shall include a trailing `Precise Location` indicator with the location glyph; the indicator text shall be visually smaller than the selected-day/count text and shall fit on narrow phone screens without obscuring the date or count.
 - The user shall be able to move to the previous day and next day; tapping the Next Day toolbar action shall retain ordinary next-day navigation, while touching and holding it shall present native Next Day and Go to Today actions.
+- On return to the foreground, the date navigation range shall include the current local day without changing the displayed date, so Next Day is available after midnight when yesterday remains selected.
 - The user shall be able to choose a date from a date picker.
 - Tapping the calendar toolbar action shall open the date picker, while touching and holding it shall present native Select Date and Go to Today actions; Go to Today shall use normal date navigation so the displayed date, events, and focused state update consistently.
 - Navigation shall clamp or disable impossible movement outside available bounds when appropriate.
@@ -389,6 +390,7 @@ Startup shall fail gracefully with user-visible recovery options when the databa
 
 - The app shall support searching events by text term.
 - Search shall support filtering by date range.
+- Search result rows shall show both the event date and time, using the event's time zone when known.
 - Search shall support filtering by source.
 - Search shall support filtering by whether an event has a note.
 - Search shall support filtering by place hierarchy where geolocation metadata exists, including country, administrative area, sub-administrative area, locality, and water features.
@@ -550,7 +552,7 @@ The active export scope is the complete set of exportable events selected by the
 - Clearing the developer diagnostics log shall also clear the local maintenance diagnostics log file.
 - The repository shall provide an offline maintenance utility that can parse complete saved-location recovery records from an exported maintenance log, audit them against a copied Travels database using the application location filtering rules, and recover eligible missing events.
 - Developer builds shall log the original timestamp, coordinates, altitude, accuracy, speed, and course for every sample delivered in a Core Location callback, including rejected and unselected batched samples. These local diagnostic entries shall be distinct from saved-event recovery records and shall not affect filtering or persistence.
-- Release builds, including TestFlight and App Store builds, shall not create, append to, move, export, or delete maintenance logs. Existing files shall remain untouched.
+- Release builds, including TestFlight and App Store builds, shall not create, append to, move, or export maintenance logs. During startup they shall remove obsolete maintenance log files at the current and legacy app-container paths without removing other files or blocking launch on failure.
 - The offline location-recovery utility shall default to a non-writing audit, require an explicit apply option before changing the supplied database, preserve a backup before applying changes, tolerate the display precision used by logged timestamps and coordinates when detecting existing events, and produce a per-record audit report.
 - The offline location-recovery utility shall require a valid `YYYYMMDD` date and shall process only recovery records from that logged local calendar date.
 - The offline location-recovery utility shall provide a mutually exclusive non-writing option that prints each selected record's accepted or rejected result and reason to standard output instead of adding or replacing database rows.

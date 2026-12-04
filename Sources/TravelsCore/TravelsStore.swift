@@ -486,6 +486,16 @@ public final class TravelsStore: @unchecked Sendable {
         }
     }
 
+    public static func removeObsoleteMaintenanceLogs(from directories: [URL]) {
+        for directory in directories {
+            let url = directory.appendingPathComponent("Maintenance.log", isDirectory: false)
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+                  values.isRegularFile == true, values.isSymbolicLink != true else { continue }
+            // A locked or unavailable file must not prevent launch; retry next time.
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
     public static func removeStaleDatabaseExports(
         in directoryURL: URL = FileManager.default.temporaryDirectory,
         fileManager: FileManager = .default

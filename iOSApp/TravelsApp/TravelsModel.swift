@@ -631,6 +631,14 @@ final class TravelsModel: ObservableObject {
         dateSelectionLowerBound...dateSelectionUpperBound
     }
 
+    func refreshDateSelectionForForeground() {
+        // BUGFIX: A quiet night may produce no event reload to advance the upper bound.
+        let today = Calendar.current.startOfDay(for: Date())
+        if dateSelectionUpperBound < today {
+            dateSelectionUpperBound = today
+        }
+    }
+
     func clampedDateSelection(_ date: Date) -> Date {
         let range = dateSelectionRange()
         return min(max(Calendar.current.startOfDay(for: date), range.lowerBound), range.upperBound)
@@ -1164,7 +1172,7 @@ final class TravelsModel: ObservableObject {
                 let upperBound = max(latestBound, today)
                 await MainActor.run {
                     self?.dateSelectionLowerBound = lowerBound
-                    self?.dateSelectionUpperBound = upperBound
+                    self?.dateSelectionUpperBound = max(upperBound, Calendar.current.startOfDay(for: Date()))
                 }
             } catch {
                 await MainActor.run {
@@ -1847,6 +1855,8 @@ private func shouldIncludePreviousDayContext(store: TravelsStore, settings: AppS
             try fileManager.moveItem(at: legacyMaintenanceLogURL, to: maintenanceLogURL)
             NSLog("Moved legacy parent-level Maintenance.log into the Travels app support directory.")
         }
+#else
+        TravelsStore.removeObsoleteMaintenanceLogs(from: [appSupport, root])
 #endif
 
         let legacyPhotosURL = root.appendingPathComponent("Photos", isDirectory: true)

@@ -132,7 +132,7 @@ struct SearchView: View {
                             }
 
                             ForEach(model.searchResults) { detail in
-                                EventRow(detail: detail)
+                                EventRow(detail: detail, showsDate: true)
                                     .onTapGesture {
                                         if let id = detail.id {
                                             model.focusAfterCapture(eventID: id, timestamp: detail.event.timestamp)
