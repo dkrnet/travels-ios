@@ -68,10 +68,10 @@ A future developer should be able to regenerate the application from scratch wit
 
 - Travels shall use semantic marketing versions for the App Store-facing version number.
 - Travels shall use a positive numeric, monotonically increasing App Store bundle build number in `CFBundleVersion` so archives are valid for App Store Connect and TestFlight.
-- The current marketing version shall be `2.1.0` unless intentionally changed.
+- The current marketing version shall be `2.1.1` unless intentionally changed.
 - The App Store bundle build number shall begin above the legacy App Store build `310`, increment for each build, and may be stored in a gitignored local state file outside disposable build output so routine build cleanup does not reset it. Release automation shall permit an explicit numeric override when App Store Connect already contains a higher build number.
-- Human-readable development metadata shall be stored separately from `CFBundleVersion`: untagged builds shall use the form `2.1.0-dev.<build-count>+<git-short-sha>`, while tagged builds shall use `2.1.0.0+<git-short-sha>` and reset the development counter to `0`.
-- The About screen shall display the human-readable development version, for example `Version 2.1.0-dev.0+8508546`, while falling back safely to the numeric bundle build when that metadata is unavailable.
+- Human-readable development metadata shall be stored separately from `CFBundleVersion`: untagged builds shall use the form `2.1.1-dev.<build-count>+<git-short-sha>`, while tagged builds shall use `2.1.1.0+<git-short-sha>` and reset the development counter to `0`.
+- The About screen shall display the human-readable development version, for example `Version 2.1.1-dev.0+8509546`, while falling back safely to the numeric bundle build when that metadata is unavailable.
 - The physical-device build helper shall validate the completed app bundle and fail if its numeric bundle version or Git-based display version was not stamped successfully.
 
 ## Data storage requirements
@@ -330,6 +330,7 @@ Startup shall fail gracefully with user-visible recovery options when the databa
 - The selected day shall be shown with the event count in a leading-aligned banner below the date navigation toolbar. The banner shall fit its contents with equal horizontal padding and leave the map compass unobscured.
 - When high-precision tracking is active, the selected-day banner shall include a trailing `Precise Location` indicator with the location glyph; the indicator text shall be visually smaller than the selected-day/count text and shall fit on narrow phone screens without obscuring the date or count.
 - The user shall be able to move to the previous day and next day; tapping the Next Day toolbar action shall retain ordinary next-day navigation, while touching and holding it shall present native Next Day and Go to Today actions.
+- On return to the foreground, the date navigation range shall include the current local day without changing the displayed date, so Next Day is available after midnight when yesterday remains selected.
 - The user shall be able to choose a date from a date picker.
 - Tapping the calendar toolbar action shall open the date picker, while touching and holding it shall present native Select Date and Go to Today actions; Go to Today shall use normal date navigation so the displayed date, events, and focused state update consistently.
 - Navigation shall clamp or disable impossible movement outside available bounds when appropriate.
@@ -389,6 +390,7 @@ Startup shall fail gracefully with user-visible recovery options when the databa
 
 - The app shall support searching events by text term.
 - Search shall support filtering by date range.
+- Search result rows shall show both the event date and time, using the event's time zone when known.
 - Search shall support filtering by source.
 - Search shall support filtering by whether an event has a note.
 - Search shall support filtering by place hierarchy where geolocation metadata exists, including country, administrative area, sub-administrative area, locality, and water features.
@@ -549,6 +551,7 @@ The active export scope is the complete set of exportable events selected by the
 - The developer diagnostics view shall provide a user-initiated way to share or save a snapshot copy of the maintenance diagnostics log without modifying or deleting the active database.
 - Clearing the developer diagnostics log shall also clear the local maintenance diagnostics log file.
 - The repository shall provide an offline maintenance utility that can parse complete saved-location recovery records from an exported maintenance log, audit them against a copied Travels database using the application location filtering rules, and recover eligible missing events.
+- Only developer builds shall write maintenance logs. Release builds shall remove obsolete maintenance log files at the current and legacy app-container paths during startup without removing other files or blocking launch on failure.
 - The offline location-recovery utility shall default to a non-writing audit, require an explicit apply option before changing the supplied database, preserve a backup before applying changes, tolerate the display precision used by logged timestamps and coordinates when detecting existing events, and produce a per-record audit report.
 - The offline location-recovery utility shall require a valid `YYYYMMDD` date and shall process only recovery records from that logged local calendar date.
 - The offline location-recovery utility shall provide a mutually exclusive non-writing option that prints each selected record's accepted or rejected result and reason to standard output instead of adding or replacing database rows.

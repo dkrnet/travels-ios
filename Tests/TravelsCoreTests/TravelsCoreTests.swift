@@ -8,6 +8,30 @@ import XCTest
 @testable import TravelsCore
 
 final class TravelsCoreTests: XCTestCase {
+    func testObsoleteMaintenanceLogCleanupRemovesOnlyRegularLogFiles() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let appSupport = root.appendingPathComponent("Travels", isDirectory: true)
+        try fm.createDirectory(at: appSupport, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: root) }
+        let legacyLog = root.appendingPathComponent("Maintenance.log")
+        let currentLog = appSupport.appendingPathComponent("Maintenance.log")
+        let database = appSupport.appendingPathComponent("Travels.sqlite")
+        let data = Data("fixture".utf8)
+        for url in [legacyLog, currentLog, database] { try data.write(to: url) }
+
+        TravelsStore.removeObsoleteMaintenanceLogs(from: [appSupport, root])
+        XCTAssertFalse(fm.fileExists(atPath: legacyLog.path))
+        XCTAssertFalse(fm.fileExists(atPath: currentLog.path))
+        XCTAssertEqual(try Data(contentsOf: database), data)
+
+        try fm.createDirectory(at: legacyLog, withIntermediateDirectories: false)
+        try fm.createSymbolicLink(at: currentLog, withDestinationURL: database)
+        TravelsStore.removeObsoleteMaintenanceLogs(from: [appSupport, root])
+        XCTAssertTrue(fm.fileExists(atPath: legacyLog.path))
+        XCTAssertNoThrow(try fm.destinationOfSymbolicLink(atPath: currentLog.path))
+        XCTAssertEqual(try Data(contentsOf: database), data)
+    }
     func testShortcutLocationCaptureOptionsSupportEveryModeAndMovementCombination() {
         for mode in LocationCaptureMode.allCases {
             for movement in LocationCaptureMovement.allCases {

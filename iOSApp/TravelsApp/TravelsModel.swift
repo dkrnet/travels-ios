@@ -631,6 +631,14 @@ final class TravelsModel: ObservableObject {
         dateSelectionLowerBound...dateSelectionUpperBound
     }
 
+    func refreshDateSelectionForForeground() {
+        // BUGFIX: A quiet night may produce no event reload to advance the upper bound.
+        let today = Calendar.current.startOfDay(for: Date())
+        if dateSelectionUpperBound < today {
+            dateSelectionUpperBound = today
+        }
+    }
+
     func clampedDateSelection(_ date: Date) -> Date {
         let range = dateSelectionRange()
         return min(max(Calendar.current.startOfDay(for: date), range.lowerBound), range.upperBound)
@@ -977,6 +985,7 @@ final class TravelsModel: ObservableObject {
         }
     }
 
+#if DEBUG
     func createMaintenanceLogExport() throws -> URL {
         guard let maintenanceLogURL else {
             throw TravelsError.databaseOpenFailed("Maintenance log is unavailable.")
@@ -997,6 +1006,7 @@ final class TravelsModel: ObservableObject {
         try FileManager.default.copyItem(at: maintenanceLogURL, to: exportURL)
         return exportURL
     }
+#endif
 
     func restoreDatabase(from sourceURL: URL) throws {
         guard let storeURL else {
@@ -1162,7 +1172,7 @@ final class TravelsModel: ObservableObject {
                 let upperBound = max(latestBound, today)
                 await MainActor.run {
                     self?.dateSelectionLowerBound = lowerBound
-                    self?.dateSelectionUpperBound = upperBound
+                    self?.dateSelectionUpperBound = max(upperBound, Calendar.current.startOfDay(for: Date()))
                 }
             } catch {
                 await MainActor.run {
@@ -1520,7 +1530,6 @@ final class TravelsModel: ObservableObject {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
         let timestamp = formatter.string(from: Date())
-        let detailedEntry = "[\(timestamp)] \(message)"
         let displayEntry = "\(timestamp): \(diagnosticsDisplaySummary(for: message))"
         addressResolutionLog.append(displayEntry)
         if addressResolutionLog.count > 100 {
@@ -1532,7 +1541,10 @@ final class TravelsModel: ObservableObject {
                 carPlayDiagnosticLog.removeFirst(carPlayDiagnosticLog.count - 100)
             }
         }
-        appendMaintenanceLogEntry(detailedEntry)
+#if DEBUG
+        // REGRESSION GUARD: Release builds must never recreate the obsolete log.
+        appendMaintenanceLogEntry("[\(timestamp)] \(message)")
+#endif
     }
 
     func appendDiagnosticsLog(_ message: String) {
@@ -1735,6 +1747,7 @@ final class TravelsModel: ObservableObject {
         shouldShowFirstLaunchWelcome = disposition.shouldPresent
     }
 
+#if DEBUG
     private var maintenanceLogURL: URL? {
         appSupportURL?.appendingPathComponent("Maintenance.log", isDirectory: false)
     }
@@ -1768,6 +1781,7 @@ final class TravelsModel: ObservableObject {
             // Clearing the visible diagnostics log should not fail because the backing file could not be removed.
         }
     }
+#endif
 }
 
 struct AboutStatistics: Equatable {
@@ -1834,12 +1848,16 @@ private func shouldIncludePreviousDayContext(store: TravelsStore, settings: AppS
             NSLog("Moved legacy parent-level Travels.sqlite into the Travels app support directory.")
         }
 
+#if DEBUG
         let legacyMaintenanceLogURL = root.appendingPathComponent("Maintenance.log", isDirectory: false)
         let maintenanceLogURL = appSupport.appendingPathComponent("Maintenance.log", isDirectory: false)
         if !fileManager.fileExists(atPath: maintenanceLogURL.path), fileManager.fileExists(atPath: legacyMaintenanceLogURL.path) {
             try fileManager.moveItem(at: legacyMaintenanceLogURL, to: maintenanceLogURL)
             NSLog("Moved legacy parent-level Maintenance.log into the Travels app support directory.")
         }
+#else
+        TravelsStore.removeObsoleteMaintenanceLogs(from: [appSupport, root])
+#endif
 
         let legacyPhotosURL = root.appendingPathComponent("Photos", isDirectory: true)
         let photosURL = appSupport.appendingPathComponent("Photos", isDirectory: true)

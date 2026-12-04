@@ -32,7 +32,7 @@ Travels is designed for personal, offline-first location logging on iOS. It reco
 * **Rich Map & Trip Controls:** When maps are enabled, explore your journeys with synchronized map and list scrolling, optional route lines, configurable stopped/moving marker visibility, solar time-of-day coloring, trip and stop filtering, and a built-in demo data mode. Optional context events preserve continuity around selected trips and across day boundaries, with dashed map connections and clear list labels. Toolbar icons provide descriptive touch-and-hold labels and remain accessible under Display Zoom and Larger Text.
 * **Smart Filter Persistence:** Passive "Show All," "Show Latest," and auto-scroll features respect your active trip filters and ignore new events outside your current selection.
 * **Data portability & migration:** Imports and exports standard **GPX 1.1** (with a documented `Travels` metadata namespace in `docs/gpx-extension-v1.md`), exports a complete standalone SQLite database snapshot, imports geotagged photos, and migrates older `travels.sqlite` databases.
-* **Search & organization:** Offers fast filtering by text, date, notes, capture source, and hierarchical place names, plus manual overrides for trip endpoints and movement states.
+* **Search & organization:** Offers fast filtering by text, date, notes, capture source, and hierarchical place names, shows the date and time in each search result, and supports manual overrides for trip endpoints and movement states.
 * **Privacy controls:** Includes an optional `LocalAuthentication` (Face ID / Touch ID) privacy lock, opt-in Apple reverse geocoding, and an opt-in Apple Map View; both Apple network-backed features are off by default.
 
 ---

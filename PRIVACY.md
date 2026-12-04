@@ -17,6 +17,8 @@ The app also uses standard Apple platform services for location permissions, bac
 
 ## Crash reports and beta testing
 
+Only developer builds write a local maintenance log. Release builds, including TestFlight and App Store builds, remove maintenance log files left in the app's container by earlier builds. This does not delete saved location history or copies you exported.
+
 Users of the released App Store version are not required to provide crash logs and should decline if prompted by the system to share diagnostics. Beta testers who install Travels via TestFlight agree through Apple's TestFlight program to submit crash reports and feedback to the developer to help diagnose issues.
 
 ## User-controlled sharing

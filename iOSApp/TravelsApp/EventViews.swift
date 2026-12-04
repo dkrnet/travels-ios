@@ -1009,6 +1009,7 @@ struct EventRow: View {
     @EnvironmentObject private var model: TravelsModel
     let detail: EventDetail
     var isContext = false
+    var showsDate = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -1075,7 +1076,7 @@ struct EventRow: View {
     private var timeText: String {
         let formatter = DateFormatter()
         formatter.timeStyle = .short
-        formatter.dateStyle = .none
+        formatter.dateStyle = showsDate ? .medium : .none
         if let identifier = detail.geolocation?.timeZoneIdentifier, let timeZone = TimeZone(identifier: identifier) {
             formatter.timeZone = timeZone
         }

@@ -420,6 +420,9 @@ struct ContentView: View {
                 }
             }
             .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    model.refreshDateSelectionForForeground()
+                }
                 guard model.settings.requireAuthentication else { return }
                 switch newPhase {
                 case .active:

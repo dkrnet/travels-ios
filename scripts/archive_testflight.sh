@@ -19,7 +19,7 @@ USAGE
 }
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-marketing_version="2.1.0"
+marketing_version="2.1.1"
 build_number=""
 archive_path=""
 export_path=""
