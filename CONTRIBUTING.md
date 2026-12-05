@@ -2,6 +2,14 @@
 
 Thank you for considering a contribution to Travels iOS.
 
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) when participating.
+Use GitHub's bug report or feature request template for public reports, and see
+the [security policy](SECURITY.md#reporting-a-vulnerability) for private
+vulnerability reports. Redact coordinates, addresses, and other identifying
+details before sharing screenshots or log excerpts. Do not attach raw
+maintenance logs, location databases, or GPX exports to public issues or pull
+requests.
+
 Before making a non-trivial change, read `requirements.md`, `README.md`, and `AGENTS.md`. Travels is a local-first iOS location-history application with a reusable Swift package core, a SwiftUI app shell, SQLite persistence, GPX import/export, legacy database migration, photo import, reverse geocoding, and privacy-aware settings.
 
 ---

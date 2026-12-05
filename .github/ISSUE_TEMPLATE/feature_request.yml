@@ -1,0 +1,19 @@
+# REQUIREMENTS: Before non-trivial edits, read requirements.md, README.md, and AGENTS.md.
+name: Feature request
+description: Suggest an improvement to Travels.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe your goal and what makes it difficult in Travels today.
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: What would help?
+      description: Describe the outcome you want. You don't need to design the feature.
+    validations:
+      required: true
