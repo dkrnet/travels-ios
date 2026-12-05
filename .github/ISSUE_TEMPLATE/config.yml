@@ -1,0 +1,6 @@
+# REQUIREMENTS: Before non-trivial edits, read requirements.md, README.md, and AGENTS.md.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/dkrnet/travels-ios/blob/main/SECURITY.md#reporting-a-vulnerability
+    about: Follow the security policy instead of opening a public issue.

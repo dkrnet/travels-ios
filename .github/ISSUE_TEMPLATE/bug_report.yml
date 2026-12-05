@@ -1,0 +1,34 @@
+# REQUIREMENTS: Before non-trivial edits, read requirements.md, README.md, and AGENTS.md.
+name: Bug report
+description: Report something that isn't working as expected in Travels.
+labels: [bug]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Tell us what you observed and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Describe what you did and how often it happens. If it only happened once, describe what led up to it.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Travels version and build, iOS version, and iPhone model
+      description: Find the Travels version and build in About.
+      placeholder: Travels 2.1.1 (build 501), iOS 27.0.1, iPhone 15 Pro
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Additional context (optional)
+      description: >-
+        Mention relevant settings, location permissions, or CarPlay or Shortcuts setup.
+        Only share redacted screenshots or short redacted log excerpts. Remove coordinates,
+        addresses, and other identifying details. Don't attach raw maintenance logs,
+        location databases, or GPX exports.
